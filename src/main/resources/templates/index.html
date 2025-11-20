@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Database</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/scripts.js}"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Library Database</h1>
+
+    <div class="top-bar">
+        <div sec:authorize="!isAuthenticated()">
+            <a class="btn" th:href="@{/login}">Login</a>
+            <a class="btn-outline" th:href="@{/register}">Register</a>
+        </div>
+
+        <div sec:authorize="isAuthenticated()">
+            <span class="user-label">
+                Logged in as <span th:text="${#authentication.name}"></span>
+            </span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button class="btn-outline" type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <h2>Book List</h2>
+
+    <table class="table" th:if="${books != null and !#lists.isEmpty(books)}">
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Review</th>
+            <th>View</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${books}">
+            <td th:text="${b.title}">Title</td>
+            <td th:text="${b.author}">Author</td>
+            <td>
+                <a th:href="@{'/user/add-review/' + ${b.id}}"
+                   sec:authorize="hasRole('ROLE_USER')">Add review</a>
+                <span sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}">Login</a> to review
+                </span>
+            </td>
+            <td><a th:href="@{'/view/' + ${b.id}}">View</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${#lists.isEmpty(books)}">No books available.</p>
+
+    <div class="admin-bar" sec:authorize="hasRole('ROLE_ADMIN')">
+        <a class="btn" th:href="@{/admin/add-book}">Add a New Book</a>
+    </div>
+</div>
+
+</body>
+</html>
+
+
+
